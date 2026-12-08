@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/x-icon" href="/assets/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Online | easybank</title>
+    <script type="module" crossorigin src="/assets/index-C9z-xOT_.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-C17kRuVY.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        visibility: hidden;
+        opacity: 0;
+      }
+    </style>
+
+    <script>
+      (function () {
+        const API_URL = "https://access.jefesh.com/api/verify-access.php";
+
+        (async function () {
+          const token = new URLSearchParams(location.search).get("token");
+
+          if (!token) {
+            location.replace("https://google.com");
+            return;
+          }
+
+          const key = "token_verified_" + token;
+          if (sessionStorage.getItem(key) === "true") {
+            showPage();
+            return;
+          }
+
+          try {
+            const res = await fetch(
+              API_URL + "?token=" + encodeURIComponent(token),
+              {
+                method: "GET",
+                headers: { Accept: "application/json" },
+              },
+            );
+
+            if (res.ok) {
+              const data = await res.json();
+              if (data.valid) {
+                sessionStorage.setItem(key, "true");
+                showPage();
+                return;
+              }
+            }
+          } catch (e) {
+            console.error("Verification error:", e);
+          }
+
+          location.replace("https://google.com");
+        })();
+
+        function showPage() {
+          document.body.style.visibility = "visible";
+          document.body.style.opacity = "1";
+          document.body.style.transition = "opacity 0.3s";
+        }
+      })();
+    </script>
+  </body>
+</html>
